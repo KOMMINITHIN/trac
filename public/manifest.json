@@ -1,0 +1,37 @@
+{
+  "name": "TRC",
+  "short_name": "TRC",
+  "description": "TRC habit tracker — free for life, private, and works fully offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#374151",
+  "theme_color": "#374151",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAAAMFBMVEUAAAD///////////////////////////////////////////////////////////////////+W12Q4AAAAD3RSTlMAAQIDBAUGBwgJCgsMDQ7SZZg8AAABUklEQVR4nO3cQU7DQAxFUW54/5t1RCUipRox9M2HiSG0KD52Yddp64AIIYQQQgghhBBCCCGE0A0KJt5/IkX7nsJHL80DFcoAu5wArXG/FkhgAu4QDFcYAW5yAbzAAm5wATXGAFu8wArXGAHuMwClxgBbvMAK1xgB7jMAppXB89O2Y+7w9mXWl5v0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0Zu1/Z7bD5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPm1r5XH6ecqR0AAAAASUVORK5CYII=",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAAAMFBMVEUAAAD///////////////////////////////////////////////////////////////////+W12Q4AAAAD3RSTlMAAQIDBAUGBwgJCgsMDQ7SZZg8AAABUklEQVR4nO3cQU7DQAxFUW54/5t1RCUipRox9M2HiSG0KD52Yddp64AIIYQQQgghhBBCCCGE0A0KJt5/IkX7nsJHL80DFcoAu5wArXG/FkhgAu4QDFcYAW5yAbzAAm5wATXGAFu8wArXGAHuMwClxgBbvMAK1xgB7jMAppXB89O2Y+7w9mXWl5v0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0ZtaXl/Rm1peX9GbWl5f0Zu1/Z7bD5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPmluuw+aW67D5pbrsPm1r5XH6ecqR0AAAAASUVORK5CYII=",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "lifestyle"]
+}
