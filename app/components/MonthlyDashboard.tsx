@@ -140,13 +140,13 @@ export default function MonthlyDashboard() {
   }
 
   return (
-    <div className="p-4 bg-[#f5f5f5] min-h-screen">
-      <div className="grid grid-cols-12 gap-4">
+    <div className="p-2 sm:p-4 bg-[#f5f5f5] min-h-screen">
+      <div className="grid grid-cols-12 gap-2 sm:gap-4">
         
         {/* Left Column - TRC Title & Area Chart */}
         <div className="col-span-12 lg:col-span-8">
           {/* Top Row: Title Card + Area Chart */}
-          <div className="flex gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-3 sm:mb-4">
             {/* TRC Title Box */}
             <div className="bg-white border border-[#b0b0b0] p-4 min-w-[180px]">
               <h2 className="text-xl font-bold text-[#2d3748] border-b border-[#6b8cae] pb-2 mb-2">
@@ -232,7 +232,8 @@ export default function MonthlyDashboard() {
           </div>
 
           {/* Overview Table with Weekly Bars */}
-          <div className="bg-white border border-[#b0b0b0]">
+          <div className="overflow-x-auto -mx-2 sm:mx-0">
+            <div className="bg-white border border-[#b0b0b0] min-w-max inline-block">
             {/* Header Row */}
             <div className="flex border-b border-[#b0b0b0]">
               <div className="w-[120px] min-w-[120px] px-3 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-sm text-[#2d3748]">
@@ -241,9 +242,9 @@ export default function MonthlyDashboard() {
               {weeklyProgressData.map((week) => (
                 <div
                   key={week.weekNum}
-                  className="flex-1 bg-[#d9e2ec] border-r border-[#b0b0b0] text-center last:border-r-0"
+                  className="flex-1 bg-[#d9e2ec] border-r border-[#b0b0b0] text-center last:border-r-0 min-w-[120px]"
                 >
-                  <div className="py-1 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0]">
+                  <div className="py-1 px-2 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap">
                     WEEK {week.weekNum}
                   </div>
                   <div className="flex justify-center py-1">
@@ -377,6 +378,7 @@ export default function MonthlyDashboard() {
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           </div>
         </div>

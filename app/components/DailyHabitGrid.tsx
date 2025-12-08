@@ -90,7 +90,7 @@ export default function DailyHabitGrid() {
   });
 
   return (
-    <div className="p-4 bg-[#f5f5f5] min-h-screen">
+    <div className="px-2 sm:px-4 py-4 max-w-full">
       {/* Add Habit Button */}
       <div className="mb-4 flex justify-end">
         <button
@@ -106,7 +106,7 @@ export default function DailyHabitGrid() {
 
       {/* Add Habit Form */}
       {showAddForm && (
-        <div className="mb-4 p-4 bg-white rounded border border-[#d0d0d0]">
+        <div className="mb-4 p-3 sm:p-4 bg-white rounded border border-[#d0d0d0]">
           <form onSubmit={handleAddHabit} className="flex flex-col md:flex-row gap-3">
             <label className="sr-only" htmlFor="new-habit-name">Habit name</label>
             <input
@@ -151,14 +151,14 @@ export default function DailyHabitGrid() {
 
       <div className="flex gap-4">
         {/* Main Habit Grid Table */}
-        <div className="flex-1 overflow-x-auto">
-          <div className="bg-white border border-[#b0b0b0] min-w-max">
+        <div className="flex-1 overflow-x-auto -mx-2 sm:mx-0">
+          <div className="bg-white border border-[#b0b0b0] min-w-max inline-block">
             {/* Header Row with Week Labels */}
             <div className="flex border-b border-[#b0b0b0]">
               <div className="w-[140px] min-w-[140px] px-3 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-sm text-[#2d3748]">
                 DAILY HABITS
               </div>
-              <div className="w-[50px] min-w-[50px] px-2 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-sm text-[#2d3748] text-center">
+              <div className="w-[60px] min-w-[60px] px-2 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-xs text-[#2d3748] text-center">
                 GOALS
               </div>
               {weeks.map((week) => (
@@ -167,7 +167,7 @@ export default function DailyHabitGrid() {
                   className="bg-[#d9e2ec] border-r border-[#b0b0b0] text-center"
                   style={{ width: `${week.days.length * 28}px`, minWidth: `${week.days.length * 28}px` }}
                 >
-                  <div className="py-1 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0]">
+                  <div className="py-1 px-2 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap">
                     WEEK {week.weekNum}
                   </div>
                   <div className="flex">
@@ -240,7 +240,7 @@ export default function DailyHabitGrid() {
                     </div>
 
                     {/* Goal */}
-                    <div className="w-[50px] min-w-[50px] px-2 py-2 border-r border-[#d0d0d0] text-center text-sm text-[#2d3748]">
+                    <div className="w-[60px] min-w-[60px] px-2 py-2 border-r border-[#d0d0d0] text-center text-sm text-[#2d3748]">
                       {isEditing ? (
                         <>
                           <label className="sr-only" htmlFor={`edit-goal-${habit.id}`}>Edit habit goal</label>

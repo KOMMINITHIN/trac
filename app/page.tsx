@@ -28,11 +28,11 @@ export default function LandingPage() {
           <div className="text-center">
             <div className="animate-fade-in-up">
               <Image src="/icons/icon-512x512.svg" alt="TRC" width={120} height={120} className="mx-auto mb-8" />
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
                 Build Better Habits with
                 <span className="text-gray-600"> TRC</span>
               </h1>
-              <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+              <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
                 Track your daily habits, visualize your progress, and stay motivated. Free forever, works offline, and keeps your data private.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -55,7 +55,7 @@ export default function LandingPage() {
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose TRC?</h2>
             <p className="text-lg text-gray-600">Everything you need to build lasting habits</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <div className="bg-white p-8 rounded-xl shadow-sm hover:shadow-md transition-shadow animate-fade-in-up animation-delay-200">
               <div className="w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center mb-4">
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@ export default function LandingPage() {
             <h2 className="text-3xl font-bold text-gray-900 mb-4">How It Works</h2>
             <p className="text-lg text-gray-600">Get started in three simple steps</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <div className="text-center animate-fade-in-up animation-delay-200">
               <div className="w-16 h-16 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-white font-bold text-xl">1</span>
