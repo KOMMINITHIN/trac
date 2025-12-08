@@ -131,7 +131,7 @@ function AppContent() {
 
       {/* Footer */}
       <footer className="bg-[#4a5568] text-gray-300 text-center py-3 text-xs">
-        <p>TRC • Free forever • 100% client-side storage • Works offline</p>
+        <p>TRC • Free forever • 100% client-side storage • Works offline • v0.0.0.1/KN</p>
       </footer>
     </div>
   );

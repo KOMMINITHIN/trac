@@ -139,7 +139,7 @@ export default function LandingPage() {
               <Image src="/icons/icon-512x512.svg" alt="TRC" width={32} height={32} />
               <span className="ml-2 text-lg font-bold text-gray-900">TRC</span>
             </div>
-            <p className="text-gray-600">© 2025 TRC. Free forever, works offline. | kommi nithin</p>
+            <p className="text-gray-600">© 2025 TRC. Free forever, works offline. | v0.0.0.1/KN</p>
           </div>
         </div>
       </footer>
