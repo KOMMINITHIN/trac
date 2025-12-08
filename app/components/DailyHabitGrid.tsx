@@ -161,16 +161,19 @@ export default function DailyHabitGrid() {
               <div className="w-[60px] min-w-[60px] px-2 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-xs text-[#2d3748] text-center">
                 GOALS
               </div>
-              {weeks.map((week) => (
+              {weeks.map((week) => {
+                // Ensure minimum width of 56px (2 days) for proper "WEEK X" text display
+                const columnWidth = Math.max(week.days.length * 28, 56);
+                return (
                 <div
                   key={week.weekNum}
-                  className="bg-[#d9e2ec] border-r border-[#b0b0b0] text-center"
-                  style={{ width: `${week.days.length * 28}px`, minWidth: `${week.days.length * 28}px` }}
+                  className="bg-[#d9e2ec] border-r border-[#b0b0b0] text-center last:border-r-0"
+                  style={{ width: `${columnWidth}px`, minWidth: `${columnWidth}px` }}
                 >
-                  <div className="py-1 px-2 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap">
+                  <div className="py-1 px-1 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap text-center">
                     WEEK {week.weekNum}
                   </div>
-                  <div className="flex">
+                  <div className="flex justify-center">
                     {week.days.map((d) => (
                       <div key={d.day} className="w-7 text-center py-1 border-r border-[#d0d0d0] last:border-r-0">
                         <div className="text-[10px] text-[#6b7280]">{d.dayName}</div>
@@ -179,7 +182,8 @@ export default function DailyHabitGrid() {
                     ))}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Habit Rows */}
@@ -260,10 +264,13 @@ export default function DailyHabitGrid() {
                     </div>
 
                     {/* Day Checkboxes */}
-                    {weeks.map((week) => (
+                    {weeks.map((week) => {
+                      const columnWidth = Math.max(week.days.length * 28, 56);
+                      return (
                       <div
                         key={`${habit.id}-week-${week.weekNum}`}
-                        className="flex border-r border-[#d0d0d0]"
+                        className="flex border-r border-[#d0d0d0] last:border-r-0 justify-center"
+                        style={{ width: `${columnWidth}px`, minWidth: `${columnWidth}px` }}
                       >
                         {week.days.map((d) => {
                           const isCompleted = getCompletionStatus(d.day, habit.id);
@@ -291,7 +298,8 @@ export default function DailyHabitGrid() {
                           );
                         })}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 );
               })
