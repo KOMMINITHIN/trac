@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useHabits } from '../context/HabitContext';
 import { getDaysInMonth, getFirstDayOfMonth, MONTH_NAMES, DAY_NAMES_SHORT } from '../types';
 import {
@@ -14,7 +14,225 @@ import {
   PieChart,
   Pie,
   Cell,
+  BarChart,
+  Bar,
+  Legend,
 } from 'recharts';
+
+// Weekly Progress Modal Component
+interface WeeklyProgressModalProps {
+  week: {
+    weekNum: number;
+    completed: number;
+    total: number;
+    percentage: number;
+    days: { day: number; dayName: string }[];
+  };
+  dailyBarsData: { day: number; completed: number; goal: number }[];
+  habits: { id: string; name: string; goal: number }[];
+  getCompletionStatus: (day: number, habitId: string) => boolean;
+  onClose: () => void;
+}
+
+function WeeklyProgressModal({ week, dailyBarsData, habits, getCompletionStatus, onClose }: WeeklyProgressModalProps) {
+  // Calculate daily breakdown for this week
+  const weekDailyData = useMemo(() => {
+    return week.days.map(d => {
+      const dayData = dailyBarsData.find(dd => dd.day === d.day);
+      return {
+        day: d.day,
+        dayName: d.dayName,
+        completed: dayData?.completed || 0,
+        goal: dayData?.goal || 0,
+        percentage: dayData && dayData.goal > 0 
+          ? Math.round((dayData.completed / dayData.goal) * 100) 
+          : 0,
+      };
+    });
+  }, [week.days, dailyBarsData]);
+
+  // Calculate habit breakdown for this week
+  const habitBreakdown = useMemo(() => {
+    return habits.map(habit => {
+      let completed = 0;
+      week.days.forEach(d => {
+        if (getCompletionStatus(d.day, habit.id)) {
+          completed++;
+        }
+      });
+      return {
+        id: habit.id,
+        name: habit.name,
+        completed,
+        total: week.days.length,
+        percentage: week.days.length > 0 ? Math.round((completed / week.days.length) * 100) : 0,
+      };
+    }).sort((a, b) => b.percentage - a.percentage);
+  }, [habits, week.days, getCompletionStatus]);
+
+  // Chart data for daily breakdown
+  const chartData = weekDailyData.map(d => ({
+    name: `${d.dayName}\n${d.day}`,
+    day: d.day,
+    dayName: d.dayName,
+    Completed: d.completed,
+    Remaining: Math.max(0, d.goal - d.completed),
+    percentage: d.percentage,
+  }));
+
+  return (
+    <div 
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4"
+      onClick={onClose}
+    >
+      <div 
+        className="bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[95vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="bg-[#d9e2ec] px-4 sm:px-6 py-4 border-b border-[#b0b0b0] flex items-center justify-between sticky top-0 z-10">
+          <div>
+            <h2 className="text-lg font-bold text-[#2d3748]">Week {week.weekNum} Progress</h2>
+            <p className="text-sm text-[#6b7280]">
+              {week.days[0]?.dayName} {week.days[0]?.day} - {week.days[week.days.length - 1]?.dayName} {week.days[week.days.length - 1]?.day}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#2d3748] transition-colors"
+            aria-label="Close modal"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
+          {/* Stats Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+            <div className="bg-[#f0f9f0] border border-[#16a34a]/20 rounded-lg p-3 sm:p-4 text-center">
+              <div className="text-2xl sm:text-3xl font-bold text-[#16a34a]">{week.completed}</div>
+              <div className="text-[10px] sm:text-xs text-[#6b7280] mt-1">Tasks Completed</div>
+            </div>
+            <div className="bg-[#fef3f2] border border-[#dc2626]/20 rounded-lg p-3 sm:p-4 text-center">
+              <div className="text-2xl sm:text-3xl font-bold text-[#dc2626]">{week.total - week.completed}</div>
+              <div className="text-[10px] sm:text-xs text-[#6b7280] mt-1">Tasks Remaining</div>
+            </div>
+            <div className="bg-[#f0f7ff] border border-[#6b8cae]/20 rounded-lg p-3 sm:p-4 text-center">
+              <div className="text-2xl sm:text-3xl font-bold text-[#6b8cae]">{week.total}</div>
+              <div className="text-[10px] sm:text-xs text-[#6b7280] mt-1">Total Tasks</div>
+            </div>
+            <div className="bg-[#f8f8f8] border border-[#2d3748]/20 rounded-lg p-3 sm:p-4 text-center">
+              <div className="text-2xl sm:text-3xl font-bold text-[#2d3748]">{week.percentage}%</div>
+              <div className="text-[10px] sm:text-xs text-[#6b7280] mt-1">Completion Rate</div>
+            </div>
+          </div>
+
+          {/* Large Progress Bar */}
+          <div className="bg-[#f9fafb] rounded-lg p-4 border border-[#e5e7eb]">
+            <div className="flex justify-between text-sm text-[#2d3748] mb-2">
+              <span className="font-medium">Weekly Progress</span>
+              <span className="font-bold">{week.completed} / {week.total}</span>
+            </div>
+            <div className="bg-[#e5e7eb] rounded-full h-6 overflow-hidden shadow-inner">
+              <div
+                className="h-full bg-gradient-to-r from-[#6b8cae] to-[#5a7a9a] transition-all rounded-full flex items-center justify-end pr-2"
+                style={{ width: `${Math.max(week.percentage, 5)}%` }}
+              >
+                {week.percentage >= 15 && (
+                  <span className="text-xs font-bold text-white">{week.percentage}%</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Daily Breakdown Chart */}
+          <div className="bg-white border border-[#e5e7eb] rounded-lg p-4">
+            <h3 className="text-sm font-semibold text-[#2d3748] mb-4">Daily Breakdown</h3>
+            <div className="h-[180px] sm:h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} barCategoryGap="20%">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis 
+                    dataKey="dayName"
+                    tick={{ fontSize: 10, fill: '#6b7280' }}
+                    tickLine={false}
+                  />
+                  <YAxis 
+                    tick={{ fontSize: 10, fill: '#6b7280' }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                    formatter={(value: number, name: string) => [value, name]}
+                    labelFormatter={(label) => `Day: ${label}`}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="Completed" stackId="a" fill="#6b8cae" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Remaining" stackId="a" fill="#e5e7eb" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Daily Stats Grid */}
+          <div className="bg-white border border-[#e5e7eb] rounded-lg p-4">
+            <h3 className="text-sm font-semibold text-[#2d3748] mb-4">Day-by-Day Performance</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-3">
+              {weekDailyData.map((day) => (
+                <div key={day.day} className="bg-[#f9fafb] rounded-lg p-2 sm:p-3 text-center border border-[#e5e7eb]">
+                  <div className="text-[10px] sm:text-xs text-[#6b7280] mb-1">{day.dayName}</div>
+                  <div className="text-sm sm:text-lg font-bold text-[#2d3748]">{day.day}</div>
+                  <div className="mt-2 bg-[#e5e7eb] rounded-full h-1.5 sm:h-2 overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${day.percentage === 100 ? 'bg-[#16a34a]' : 'bg-[#6b8cae]'}`}
+                      style={{ width: `${day.percentage}%` }}
+                    />
+                  </div>
+                  <div className="text-[10px] sm:text-xs font-medium text-[#6b7280] mt-1">
+                    {day.completed}/{day.goal}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Habit Performance This Week */}
+          {habitBreakdown.length > 0 && (
+            <div className="bg-white border border-[#e5e7eb] rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-[#2d3748] mb-4">Habit Performance This Week</h3>
+              <div className="space-y-2 sm:space-y-3 max-h-[200px] overflow-y-auto">
+                {habitBreakdown.map((habit, idx) => (
+                  <div key={habit.id} className="flex items-center gap-2 sm:gap-3">
+                    <span className="text-xs text-[#6b7280] w-4 sm:w-5">{idx + 1}.</span>
+                    <span className="text-xs sm:text-sm text-[#2d3748] flex-1 truncate">{habit.name}</span>
+                    <div className="w-16 sm:w-24 bg-[#e5e7eb] rounded h-2 sm:h-2.5 overflow-hidden">
+                      <div
+                        className={`h-full transition-all ${habit.percentage === 100 ? 'bg-[#16a34a]' : 'bg-[#6b8cae]'}`}
+                        style={{ width: `${habit.percentage}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] sm:text-xs font-medium text-[#2d3748] w-8 sm:w-10 text-right">
+                      {habit.completed}/{habit.total}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function MonthlyDashboard() {
   const {
@@ -26,8 +244,11 @@ export default function MonthlyDashboard() {
     getGlobalProgress,
     getDayProgress,
     getWeekProgress,
+    getCompletionStatus,
   } = useHabits();
 
+  const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
+  
   const habits = useMemo(() => currentMonthData?.habits || [], [currentMonthData]);
   const globalProgress = getGlobalProgress();
 
@@ -231,155 +452,181 @@ export default function MonthlyDashboard() {
             </div>
           </div>
 
-          {/* Overview Table with Weekly Bars */}
+          {/* Overview Table with Weekly Bars - Using proper table structure */}
           <div className="overflow-x-auto -mx-2 sm:mx-0">
-            <div className="bg-white border border-[#b0b0b0] min-w-max inline-block">
-            {/* Header Row */}
-            <div className="flex border-b border-[#b0b0b0]">
-              <div className="w-[120px] min-w-[120px] px-3 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-sm text-[#2d3748]">
-                OVERVIEW
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 bg-[#d9e2ec] border-r border-[#b0b0b0] text-center last:border-r-0 min-w-[120px]"
-                >
-                  <div className="py-1 px-2 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap">
-                    WEEK {week.weekNum}
-                  </div>
-                  <div className="flex justify-center py-1">
-                    {week.days.map((d) => (
-                      <div key={d.day} className="w-[24px] text-center">
-                        <div className="text-[9px] text-[#6b7280]">{d.dayName}</div>
-                        <div className="text-[10px] font-medium text-[#2d3748]">{d.day}</div>
+            <table className="bg-white border border-[#b0b0b0] border-collapse" style={{ tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '120px', minWidth: '120px' }} />
+                {weeklyProgressData.map((week) => (
+                  <col key={week.weekNum} style={{ width: `${Math.max(week.days.length * 28, 120)}px`, minWidth: `${Math.max(week.days.length * 28, 120)}px` }} />
+                ))}
+              </colgroup>
+              
+              {/* Header Row */}
+              <thead>
+                <tr className="border-b border-[#b0b0b0]">
+                  <th className="px-3 py-2 bg-[#d9e2ec] border-r border-[#b0b0b0] font-semibold text-sm text-[#2d3748] text-left">
+                    OVERVIEW
+                  </th>
+                  {weeklyProgressData.map((week) => (
+                    <th
+                      key={week.weekNum}
+                      className="bg-[#d9e2ec] border-r border-[#b0b0b0] text-center last:border-r-0 p-0"
+                    >
+                      <div className="py-1.5 px-2 font-semibold text-xs text-[#2d3748] border-b border-[#b0b0b0] whitespace-nowrap">
+                        WEEK {week.weekNum}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Global Progress Row with Bars */}
-            <div className="flex border-b border-[#b0b0b0]">
-              <div className="w-[120px] min-w-[120px] px-3 py-4 border-r border-[#b0b0b0] font-semibold text-xs text-[#2d3748]">
-                GLOBAL PROGRESS
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 border-r border-[#b0b0b0] last:border-r-0 flex items-end justify-center py-2 gap-[2px]"
-                >
-                  {week.days.map((d) => {
-                    const dayData = dailyBarsData.find(dd => dd.day === d.day);
-                    const height = dayData && dayData.goal > 0 
-                      ? Math.max(4, (dayData.completed / dayData.goal) * 60) 
-                      : 4;
-                    return (
-                      <div
-                        key={d.day}
-                        className="w-[18px] bg-[#6b8cae] rounded-t-sm"
-                        style={{ height: `${height}px` }}
-                        title={`Day ${d.day}: ${dayData?.completed || 0}/${dayData?.goal || 0}`}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            {/* Completed Row */}
-            <div className="flex border-b border-[#d0d0d0]">
-              <div className="w-[120px] min-w-[120px] px-3 py-1 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right">
-                COMPLETED
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 border-r border-[#d0d0d0] last:border-r-0 flex justify-center py-1 gap-[2px]"
-                >
-                  {week.days.map((d) => {
-                    const dayData = dailyBarsData.find(dd => dd.day === d.day);
-                    return (
-                      <div key={d.day} className="w-[24px] text-center text-[10px] text-[#2d3748]">
-                        {dayData?.completed || 0}
+                      <div className="flex justify-center py-1.5">
+                        {week.days.map((d) => (
+                          <div key={d.day} className="w-7 text-center">
+                            <div className="text-[9px] text-[#6b7280] font-normal">{d.dayName}</div>
+                            <div className="text-[10px] font-medium text-[#2d3748]">{d.day}</div>
+                          </div>
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            {/* Goal Row */}
-            <div className="flex border-b border-[#d0d0d0]">
-              <div className="w-[120px] min-w-[120px] px-3 py-1 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right">
-                GOAL
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 border-r border-[#d0d0d0] last:border-r-0 flex justify-center py-1 gap-[2px]"
-                >
-                  {week.days.map((d) => {
-                    const dayData = dailyBarsData.find(dd => dd.day === d.day);
-                    return (
-                      <div key={d.day} className="w-[24px] text-center text-[10px] text-[#2d3748]">
-                        {dayData?.goal || 0}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              
+              <tbody>
+                {/* Global Progress Row with Bars */}
+                <tr className="border-b border-[#b0b0b0]">
+                  <td className="px-3 py-4 border-r border-[#b0b0b0] font-semibold text-xs text-[#2d3748] bg-[#f8fafc]">
+                    GLOBAL<br/>PROGRESS
+                  </td>
+                  {weeklyProgressData.map((week) => (
+                    <td
+                      key={week.weekNum}
+                      className="border-r border-[#b0b0b0] last:border-r-0 p-0"
+                    >
+                      <div className="flex items-end justify-center py-2 h-[72px]">
+                        {week.days.map((d) => {
+                          const dayData = dailyBarsData.find(dd => dd.day === d.day);
+                          const height = dayData && dayData.goal > 0 
+                            ? Math.max(8, (dayData.completed / dayData.goal) * 56) 
+                            : 8;
+                          return (
+                            <div
+                              key={d.day}
+                              className="w-5 mx-[2px] bg-[#6b8cae] rounded-t-sm transition-all hover:bg-[#5a7a9a]"
+                              style={{ height: `${height}px` }}
+                              title={`Day ${d.day}: ${dayData?.completed || 0}/${dayData?.goal || 0}`}
+                            />
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                    </td>
+                  ))}
+                </tr>
 
-            {/* Left Row */}
-            <div className="flex border-b border-[#d0d0d0]">
-              <div className="w-[120px] min-w-[120px] px-3 py-1 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right">
-                LEFT
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 border-r border-[#d0d0d0] last:border-r-0 flex justify-center py-1 gap-[2px]"
-                >
-                  {week.days.map((d) => {
-                    const dayData = dailyBarsData.find(dd => dd.day === d.day);
-                    const left = (dayData?.goal || 0) - (dayData?.completed || 0);
-                    return (
-                      <div key={d.day} className="w-[24px] text-center text-[10px] text-[#2d3748]">
-                        {Math.max(0, left)}
+                {/* Completed Row */}
+                <tr className="border-b border-[#d0d0d0] bg-white">
+                  <td className="px-3 py-1.5 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right font-medium">
+                    COMPLETED
+                  </td>
+                  {weeklyProgressData.map((week) => (
+                    <td
+                      key={week.weekNum}
+                      className="border-r border-[#d0d0d0] last:border-r-0 p-0"
+                    >
+                      <div className="flex justify-center py-1.5">
+                        {week.days.map((d) => {
+                          const dayData = dailyBarsData.find(dd => dd.day === d.day);
+                          return (
+                            <div key={d.day} className="w-7 text-center text-[11px] text-[#16a34a] font-medium">
+                              {dayData?.completed || 0}
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                    </td>
+                  ))}
+                </tr>
 
-            {/* Weekly Progress Row */}
-            <div className="flex">
-              <div className="w-[120px] min-w-[120px] px-3 py-2 border-r border-[#d0d0d0] text-xs font-semibold text-[#2d3748] text-right">
-                WEEKLY PROGRESS
-              </div>
-              {weeklyProgressData.map((week) => (
-                <div
-                  key={week.weekNum}
-                  className="flex-1 border-r border-[#d0d0d0] last:border-r-0 py-2 px-2"
-                >
-                  <div className="text-center text-xs text-[#2d3748] mb-1">
-                    {week.completed}/{week.total}
-                  </div>
-                  <div className="bg-[#e5e7eb] rounded-sm h-3 overflow-hidden">
-                    <div
-                      className="h-full bg-[#6b8cae] transition-all"
-                      style={{ width: `${week.percentage}%` }}
-                    />
-                  </div>
-                  <div className="text-center text-xs font-semibold text-[#2d3748] mt-1">
-                    {week.percentage}%
-                  </div>
-                </div>
-              ))}
-            </div>
-            </div>
+                {/* Goal Row */}
+                <tr className="border-b border-[#d0d0d0] bg-[#f9fafb]">
+                  <td className="px-3 py-1.5 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right font-medium">
+                    GOAL
+                  </td>
+                  {weeklyProgressData.map((week) => (
+                    <td
+                      key={week.weekNum}
+                      className="border-r border-[#d0d0d0] last:border-r-0 p-0"
+                    >
+                      <div className="flex justify-center py-1.5">
+                        {week.days.map((d) => {
+                          const dayData = dailyBarsData.find(dd => dd.day === d.day);
+                          return (
+                            <div key={d.day} className="w-7 text-center text-[11px] text-[#6b7280] font-medium">
+                              {dayData?.goal || 0}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Left Row */}
+                <tr className="border-b border-[#d0d0d0] bg-white">
+                  <td className="px-3 py-1.5 border-r border-[#d0d0d0] text-xs text-[#2d3748] text-right font-medium">
+                    LEFT
+                  </td>
+                  {weeklyProgressData.map((week) => (
+                    <td
+                      key={week.weekNum}
+                      className="border-r border-[#d0d0d0] last:border-r-0 p-0"
+                    >
+                      <div className="flex justify-center py-1.5">
+                        {week.days.map((d) => {
+                          const dayData = dailyBarsData.find(dd => dd.day === d.day);
+                          const left = (dayData?.goal || 0) - (dayData?.completed || 0);
+                          return (
+                            <div key={d.day} className={`w-7 text-center text-[11px] font-medium ${left > 0 ? 'text-[#dc2626]' : 'text-[#16a34a]'}`}>
+                              {Math.max(0, left)}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Weekly Progress Row - Clickable */}
+                <tr className="bg-[#f8fafc]">
+                  <td className="px-3 py-3 border-r border-[#d0d0d0] text-xs font-semibold text-[#2d3748] text-right">
+                    WEEKLY<br/>PROGRESS
+                    <div className="text-[9px] text-[#6b7280] font-normal mt-1">Click for details</div>
+                  </td>
+                  {weeklyProgressData.map((week) => (
+                    <td
+                      key={week.weekNum}
+                      className="border-r border-[#d0d0d0] last:border-r-0 p-0"
+                    >
+                      <button
+                        onClick={() => setSelectedWeek(week.weekNum)}
+                        className="w-full py-3 px-2 hover:bg-[#e8f0f8] transition-colors cursor-pointer"
+                        aria-label={`View Week ${week.weekNum} details`}
+                      >
+                        <div className="text-center text-xs text-[#2d3748] mb-1.5 font-medium">
+                          {week.completed}/{week.total}
+                        </div>
+                        <div className="bg-[#e5e7eb] rounded h-4 overflow-hidden shadow-inner">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#6b8cae] to-[#5a7a9a] transition-all rounded"
+                            style={{ width: `${week.percentage}%` }}
+                          />
+                        </div>
+                        <div className="text-center text-xs font-bold text-[#2d3748] mt-1.5">
+                          {week.percentage}%
+                        </div>
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -470,6 +717,22 @@ export default function MonthlyDashboard() {
           <p className="text-gray-500">Add habits in the Daily Habit Grid to see your dashboard!</p>
         </div>
       )}
+
+      {/* Weekly Progress Modal */}
+      {selectedWeek && (() => {
+        const weekData = weeklyProgressData.find(w => w.weekNum === selectedWeek);
+        if (!weekData) return null;
+        
+        return (
+          <WeeklyProgressModal
+            week={weekData}
+            dailyBarsData={dailyBarsData}
+            habits={habits}
+            getCompletionStatus={getCompletionStatus}
+            onClose={() => setSelectedWeek(null)}
+          />
+        );
+      })()}
     </div>
   );
 }
