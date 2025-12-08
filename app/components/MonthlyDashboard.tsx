@@ -148,22 +148,24 @@ function WeeklyProgressModal({ week, dailyBarsData, habits, getCompletionStatus,
             </div>
           </div>
 
-          {/* Daily Breakdown Chart */}
+          {/* Daily Breakdown Area Chart - Like the reference image */}
           <div className="bg-white border border-[#e5e7eb] rounded-lg p-4">
-            <h3 className="text-sm font-semibold text-[#2d3748] mb-4">Daily Breakdown</h3>
+            <h3 className="text-sm font-semibold text-[#2d3748] mb-4">Daily Completion Rate</h3>
             <div className="h-[180px] sm:h-[220px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} barCategoryGap="20%">
+                <AreaChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                   <XAxis 
-                    dataKey="dayName"
+                    dataKey="day"
                     tick={{ fontSize: 10, fill: '#6b7280' }}
                     tickLine={false}
                   />
                   <YAxis 
+                    domain={[0, 100]}
                     tick={{ fontSize: 10, fill: '#6b7280' }}
                     tickLine={false}
                     axisLine={false}
+                    tickFormatter={(value) => `${value}%`}
                   />
                   <Tooltip 
                     contentStyle={{ 
@@ -172,13 +174,20 @@ function WeeklyProgressModal({ week, dailyBarsData, habits, getCompletionStatus,
                       borderRadius: '8px',
                       fontSize: '12px'
                     }}
-                    formatter={(value: number, name: string) => [value, name]}
-                    labelFormatter={(label) => `Day: ${label}`}
+                    formatter={(value: number) => [`${value}%`, 'Completion']}
+                    labelFormatter={(label) => `Day ${label}`}
                   />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Bar dataKey="Completed" stackId="a" fill="#6b8cae" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Remaining" stackId="a" fill="#e5e7eb" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                  <Area
+                    type="monotone"
+                    dataKey="percentage"
+                    stroke="#6b8cae"
+                    strokeWidth={2}
+                    fill="#6b8cae"
+                    fillOpacity={0.3}
+                    dot={{ r: 3, fill: '#6b8cae', strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: '#5a7a9a' }}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>

@@ -393,7 +393,7 @@ export default function DailyHabitGrid() {
         </div>
       )}
 
-      <div className="flex gap-4">
+      <div className="flex flex-col lg:flex-row gap-4">
         {/* Main Habit Grid Table */}
         <div className="flex-1 overflow-x-auto -mx-2 sm:mx-0">
           <div className="bg-white border border-[#b0b0b0] min-w-max inline-block">
@@ -551,9 +551,9 @@ export default function DailyHabitGrid() {
           </div>
         </div>
 
-        {/* Overall Progress Panel (Right Side) */}
+        {/* Overall Progress Panel - Below on mobile, right side on desktop */}
         {habits.length > 0 && (
-          <div className="w-[280px] min-w-[280px] bg-white border border-[#b0b0b0]">
+          <div className="w-full lg:w-[280px] lg:min-w-[280px] bg-white border border-[#b0b0b0]">
             {/* Header */}
             <div className="bg-[#d9e2ec] px-3 py-2 border-b border-[#b0b0b0]">
               <div className="font-semibold text-sm text-[#2d3748] text-center">OVERALL PROGRESS</div>
